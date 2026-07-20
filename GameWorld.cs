@@ -4,10 +4,30 @@ public class GameWorld
 {
     public RoomType[,] Rooms { get; }
     public Status Fountain { get; set; }
+    public WorldSize Size { get; }
+    public int RowCount { get; }
+    public int ColumnCount { get; }
 
-    public GameWorld()
+    public GameWorld(WorldSize size)
     {
-        Rooms = new RoomType[4, 4];
+        Size = size;
+        switch (size)
+        {
+            case WorldSize.Small:
+                RowCount = 4;
+                ColumnCount = 4;
+                break;
+            case WorldSize.Medium:
+                RowCount = 6;
+                ColumnCount = 6;
+                break;
+            case WorldSize.Large:
+                RowCount = 8;
+                ColumnCount = 8;
+                break;
+        }
+
+        Rooms = new RoomType[RowCount, ColumnCount];
         
         //Initialization
         for(int row = 0; row < Rooms.GetLength(0); row++)
@@ -18,12 +38,29 @@ public class GameWorld
             }
         }
         
-        //Special rooms
-        Rooms[0, 0] = RoomType.Entrance;
-        Rooms[0, 2] = RoomType.Fountain;
+        SetSpecialRoomTypes();
         Fountain = Status.Disabled;
     }
-
+    
+    private void SetSpecialRoomTypes()
+    {
+        switch (Size)
+        {
+            case WorldSize.Small:
+                Rooms[0, 0] = RoomType.Entrance;
+                Rooms[0, 2] = RoomType.Fountain;
+                break;
+            case WorldSize.Medium:
+                Rooms[5, 0] = RoomType.Entrance;
+                Rooms[2, 4] = RoomType.Fountain;
+                break;
+            case WorldSize.Large:
+                Rooms[3, 7] = RoomType.Entrance;
+                Rooms[4, 2] = RoomType.Fountain;
+                break;
+        }
+    }
+    
     public void DisplaySpecialRoom(Player player)
     {
         if (Rooms[player.PositionRow, player.PositionCol] == RoomType.Entrance)

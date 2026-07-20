@@ -5,10 +5,10 @@ public class Game
     public Player Player { get; }
     public GameWorld GameWorld { get; }
 
-    public Game()
+    public Game(WorldSize size)
     {
         Player = new Player();
-        GameWorld = new GameWorld();
+        GameWorld = new GameWorld(size);
     }
 
     public void Run()
@@ -55,16 +55,16 @@ public class Game
         switch (command)
         {
             case "move north" :
-                Player.Move("north");
+                Player.Move("north", GameWorld.RowCount, GameWorld.ColumnCount);
                 break;
             case "move east" :
-                Player.Move("east");
+                Player.Move("east", GameWorld.RowCount, GameWorld.ColumnCount);
                 break;
             case "move south" :
-                Player.Move("south");
+                Player.Move("south", GameWorld.RowCount, GameWorld.ColumnCount);
                 break;
             case "move west" :
-                Player.Move("west");
+                Player.Move("west", GameWorld.RowCount, GameWorld.ColumnCount);
                 break;
             case "enable fountain" :
                 EnableFountain();
@@ -100,4 +100,5 @@ public class Game
             ConsoleWriteHelper.WriteLineColor("You are not in the fountain room!",ConsoleColor.Red);
         }
     }
+    
 }
