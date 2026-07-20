@@ -13,13 +13,23 @@ public class Game
 
     public void Run()
     {
-        while (!Won)
+        while (!Won && Player.IsAlive)
         {
             TakeTurn();
         }
+
+        if (Won)
+        {
+            ConsoleWriteHelper.WriteLineColor("The Fountain of Objects has been reactivated, and you have escaped with your life!",ConsoleColor.Magenta);
+            ConsoleWriteHelper.WriteLineColor("You win!",ConsoleColor.Green);
+        }
+        else
+        {
+            ConsoleWriteHelper.WriteLineColor("The Fountain of Objects was failed to be reactivated",ConsoleColor.Magenta);
+            ConsoleWriteHelper.WriteLineColor($"{Player.DeathReason}, You lose!",ConsoleColor.Red);
+        }
         
-        ConsoleWriteHelper.WriteLineColor("The Fountain of Objects has been reactivated, and you have escaped with your life!",ConsoleColor.Magenta);
-        ConsoleWriteHelper.WriteLineColor("You win!",ConsoleColor.Green);
+        
     }
 
     private void TakeTurn()
@@ -33,7 +43,12 @@ public class Game
         if(string.IsNullOrEmpty(userChoice)) return;
         
         RunCommand(userChoice);
-        
+
+        if (GameWorld.OnPit(Player))
+        {
+            Player.IsAlive = false;
+            Player.DeathReason = "You fell into the pits";
+        }
     }
 
     private bool Won

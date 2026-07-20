@@ -3,6 +3,8 @@ public class Player
 {
     public int PositionRow { get; set; }
     public int PositionCol { get; set; }
+    public bool IsAlive { get; set; } = true;
+    public string DeathReason { get; set; } = "";
     
     public Player()
     {

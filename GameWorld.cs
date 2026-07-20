@@ -2,15 +2,15 @@ namespace FountainOfObjects;
 
 public class GameWorld
 {
-    public RoomType[,] Rooms { get; }
+    private readonly RoomType[,] _rooms;
     public Status Fountain { get; set; }
-    public WorldSize Size { get; }
+    private readonly WorldSize _size;
     public int RowCount { get; }
     public int ColumnCount { get; }
 
     public GameWorld(WorldSize size)
     {
-        Size = size;
+        _size = size;
         switch (size)
         {
             case WorldSize.Small:
@@ -27,14 +27,14 @@ public class GameWorld
                 break;
         }
 
-        Rooms = new RoomType[RowCount, ColumnCount];
+        _rooms = new RoomType[RowCount, ColumnCount];
         
         //Initialization
-        for(int row = 0; row < Rooms.GetLength(0); row++)
+        for(int row = 0; row < _rooms.GetLength(0); row++)
         {
-            for (int col = 0; col < Rooms.GetLength(1); col++)
+            for (int col = 0; col < _rooms.GetLength(1); col++)
             {
-                Rooms[row, col] = RoomType.Normal;
+                _rooms[row, col] = RoomType.Normal;
             }
         }
         
@@ -44,31 +44,38 @@ public class GameWorld
     
     private void SetSpecialRoomTypes()
     {
-        switch (Size)
+        switch (_size)
         {
             case WorldSize.Small:
-                Rooms[0, 0] = RoomType.Entrance;
-                Rooms[0, 2] = RoomType.Fountain;
+                _rooms[0, 0] = RoomType.Entrance;
+                _rooms[0, 2] = RoomType.Fountain;
+                _rooms[1, 2] = RoomType.Pit;
                 break;
             case WorldSize.Medium:
-                Rooms[5, 0] = RoomType.Entrance;
-                Rooms[2, 4] = RoomType.Fountain;
+                _rooms[5, 0] = RoomType.Entrance;
+                _rooms[2, 4] = RoomType.Fountain;
+                _rooms[1, 2] = RoomType.Pit;
+                _rooms[3, 0] = RoomType.Pit;
                 break;
             case WorldSize.Large:
-                Rooms[3, 7] = RoomType.Entrance;
-                Rooms[4, 2] = RoomType.Fountain;
+                _rooms[3, 7] = RoomType.Entrance;
+                _rooms[4, 2] = RoomType.Fountain;
+                _rooms[1, 5] = RoomType.Pit;
+                _rooms[3, 5] = RoomType.Pit;
+                _rooms[2, 3] = RoomType.Pit;
+                _rooms[1, 7] = RoomType.Pit;
                 break;
         }
     }
     
     public void DisplaySpecialRoom(Player player)
     {
-        if (Rooms[player.PositionRow, player.PositionCol] == RoomType.Entrance)
+        if (_rooms[player.PositionRow, player.PositionCol] == RoomType.Entrance)
         {
             ConsoleWriteHelper.WriteLineColor("You see light coming from the cavern entrance",ConsoleColor.Yellow);
         }
         
-        if (Rooms[player.PositionRow, player.PositionCol] == RoomType.Fountain)
+        if (_rooms[player.PositionRow, player.PositionCol] == RoomType.Fountain)
         {
             if (Fountain == Status.Disabled)
             {
@@ -78,25 +85,38 @@ public class GameWorld
             {
                 ConsoleWriteHelper.WriteLineColor("You hear the rushing waters from the Fountain of Objects. It has been reactivated!",ConsoleColor.Cyan);
             }
-            
+        }
+        
+        if(AdjacentTo(player,RoomType.Pit))
+        {
+            ConsoleWriteHelper.WriteLineColor("You feel a draft. There is a pit in a nearby room",ConsoleColor.DarkRed);
         }
     }
 
-    public bool OnFountainSquare(Player player)
+    public bool OnFountainSquare(Player player) => _rooms[player.PositionRow, player.PositionCol] == RoomType.Fountain;
+
+    public bool OnEntranceSquare(Player player) => _rooms[player.PositionRow, player.PositionCol] == RoomType.Entrance;
+
+    public bool OnPit(Player player) => _rooms[player.PositionRow, player.PositionCol] == RoomType.Pit;
+
+    private RoomType GetRoomTypeAtLocation(int row, int col, RoomType roomType) => OnTheMap(row, col) ? _rooms[row, col] : RoomType.OffTheMap;
+    private bool AdjacentTo(Player player, RoomType roomType)
     {
-        if (Rooms[player.PositionRow, player.PositionCol] == RoomType.Fountain) return true;
+        if (GetRoomTypeAtLocation(player.PositionRow, player.PositionCol, roomType) == roomType) return true;
+        if (GetRoomTypeAtLocation(player.PositionRow+1, player.PositionCol, roomType) == roomType) return true;
+        if (GetRoomTypeAtLocation(player.PositionRow-1, player.PositionCol, roomType) == roomType) return true;
+        if (GetRoomTypeAtLocation(player.PositionRow, player.PositionCol+1, roomType) == roomType) return true;
+        if (GetRoomTypeAtLocation(player.PositionRow, player.PositionCol-1, roomType) == roomType) return true;
+        if (GetRoomTypeAtLocation(player.PositionRow+1, player.PositionCol+1, roomType) == roomType) return true;
+        if (GetRoomTypeAtLocation(player.PositionRow+1, player.PositionCol-1, roomType) == roomType) return true;
+        if (GetRoomTypeAtLocation(player.PositionRow-1, player.PositionCol+1, roomType) == roomType) return true;
+        if (GetRoomTypeAtLocation(player.PositionRow-1, player.PositionCol-1, roomType) == roomType) return true;
 
         return false;
     }
 
-    public bool OnEntranceSquare(Player player)
-    {
-        if (Rooms[player.PositionRow, player.PositionCol] == RoomType.Entrance) return true;
-
-        return false;
-    }
-    
+    private bool OnTheMap(int row, int col) => row >= 0 && row < _rooms.GetLength(0) && col >= 0 && col < _rooms.GetLength(1);
 }
 
-public enum RoomType {Normal, Entrance, Fountain}
+public enum RoomType {Normal, Entrance, Fountain, Pit, OffTheMap}
 public enum Status {Enabled, Disabled}
