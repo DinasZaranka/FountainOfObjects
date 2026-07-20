@@ -1,32 +1,16 @@
 ﻿namespace FountainOfObjects;
 public class Player
 {
-    public bool[,] Position { get; set; }
     public int PositionRow { get; set; }
     public int PositionCol { get; set; }
     
     public Player()
     {
-        Position = new bool[4, 4];
-        
-        //Initialization
-        for(int row = 0; row < Position.GetLength(0); row++)
-        {
-            for (int col = 0; col < Position.GetLength(1); col++)
-            {
-                Position[row, col] = false;
-            }
-        }
-        
-        //Starting positiom
-        Position[0, 0] = true;
     }
 
     public void DisplayPosition()
     {
-        Console.ForegroundColor = ConsoleColor.Blue;
-        Console.WriteLine($"You are in the room at (Row={PositionRow}, Column={PositionCol})");
-        Console.ForegroundColor = ConsoleColor.Gray;
+        ConsoleWriteHelper.WriteLineColor($"You are in the room at (Row={PositionRow}, Column={PositionCol})",ConsoleColor.Blue);
     }
 
     public void Move(string position)
@@ -58,10 +42,8 @@ public class Player
             return;
         }
 
-        
-        Console.ForegroundColor = ConsoleColor.Red;
-        Console.WriteLine("Illegal move!");
-        Console.ForegroundColor = ConsoleColor.Gray;
+
+        ConsoleWriteHelper.WriteLineColor("Illegal move!", ConsoleColor.Red);
     }
 
 }
