@@ -1,14 +1,21 @@
+using System.Security.Cryptography;
+
 namespace FountainOfObjects;
 
 public class Game
 {
     public Player Player { get; }
     public GameWorld GameWorld { get; }
+    private DateTime _startTime;
+    private DateTime _endTime;
+    private TimeSpan _gameTime;
+    
 
     public Game(WorldSize size)
     {
         Player = new Player();
         GameWorld = new GameWorld(size);
+        _startTime = DateTime.Now;
     }
 
     public void Run()
@@ -20,7 +27,10 @@ public class Game
 
         if (Won)
         {
-            ConsoleWriteHelper.WriteLineColor("The Fountain of Objects has been reactivated, and you have escaped with your life!",ConsoleColor.Magenta);
+            _endTime = DateTime.Now;
+            CalculateGameTime();
+            ConsoleWriteHelper.WriteLineColor($"The Fountain of Objects has been reactivated, and you have escaped with your life!",ConsoleColor.Magenta);
+            ConsoleWriteHelper.WriteLineColor($"Time elapsed: {GetGameTime()}.",ConsoleColor.Magenta);
             ConsoleWriteHelper.WriteLineColor("You win!",ConsoleColor.Green);
         }
         else
@@ -63,6 +73,9 @@ public class Game
             return false;
         }
     }
+
+    
+    
     private void RunCommand(string command)
     {
         command = command.ToLower();
@@ -114,6 +127,21 @@ public class Game
         {
             ConsoleWriteHelper.WriteLineColor("You are not in the fountain room!",ConsoleColor.Red);
         }
+    }
+
+    private void CalculateGameTime()
+    {
+        _gameTime = _endTime - _startTime;
+    }
+
+    private string GetGameTime()
+    {
+        if (_gameTime.Hours > 0)
+            return $"{_gameTime.Hours} hour/s {_gameTime.Minutes} minute/s and {_gameTime.Seconds} second/s";
+        if (_gameTime.Minutes > 0)
+            return $"{_gameTime.Minutes} minute/s and {_gameTime.Seconds} second/s";
+        
+        return $"{_gameTime.Seconds} seconds";
     }
     
 }
